@@ -1,0 +1,17 @@
+{
+  "productName": "Notebook Dell Inspiron",
+  "nonExistentId": "00000000-0000-0000-0000-000000000000",
+  "validQuantity": 1,
+  "excessiveQuantity": 99999,
+  "emptyPurchase": {
+    "items": []
+  },
+  "messages": {
+    "noToken": "Token não fornecido",
+    "emptyItems": "A compra deve ter pelo menos um item",
+    "productNotFound": "Produto não encontrado",
+    "insufficientStock": "Estoque insuficiente",
+    "accessDenied": "Acesso negado",
+    "purchaseNotFound": "Compra não encontrada"
+  }
+}

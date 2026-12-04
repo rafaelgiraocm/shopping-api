@@ -1,0 +1,1452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validação de JSON Schema</title>
+<style>
+:root{--bg:#f7f7f5;--surface:#fff;--text:#1d1d1b;--muted:#6b6b66;--border:#e3e2dc;--code:#f1f0ec;--ok:#1f7a4d;--ok-bg:#e3f3ea;--fail:#b3261e;--fail-bg:#fbe7e5;--warn:#8a5a00;--warn-bg:#fdf1d8;--accent:#3b5bdb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161614;--surface:#1f1f1d;--text:#ecebe6;--muted:#a09f99;--border:#34332f;--code:#272724;--ok:#6fd19c;--ok-bg:#1d3327;--fail:#f28b82;--fail-bg:#3a1f1d;--warn:#f0c060;--warn-bg:#3a2f15;--accent:#8ea2f5}}
+:root[data-theme="dark"]{--bg:#161614;--surface:#1f1f1d;--text:#ecebe6;--muted:#a09f99;--border:#34332f;--code:#272724;--ok:#6fd19c;--ok-bg:#1d3327;--fail:#f28b82;--fail-bg:#3a1f1d;--warn:#f0c060;--warn-bg:#3a2f15;--accent:#8ea2f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:40px 0 12px}h3{font-size:16px;margin:28px 0 10px;font-family:ui-monospace,Consolas,monospace}
+.meta{color:var(--muted);font-size:13px}
+code,pre{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:12.5px}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin:0;overflow:auto;max-height:340px;white-space:pre}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.card b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.card span{color:var(--muted);font-size:13px}
+.card.ok b{color:var(--ok)}.card.fail b{color:var(--fail)}.card.warn b{color:var(--warn)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border)}th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+td a{color:var(--accent);text-decoration:none;margin-right:6px;font-variant-numeric:tabular-nums}
+.finding{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--warn);border-radius:6px;padding:12px 16px;margin-bottom:10px}
+.finding h4{margin:0 0 4px;font-size:15px}.finding p{margin:0;color:var(--text)}
+.test{background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.test summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;flex-wrap:wrap}
+.test[open] summary{border-bottom:1px solid var(--border)}
+.tid{font-family:ui-monospace,Consolas,monospace;font-weight:600}
+.desc{flex:1;min-width:160px;color:var(--muted)}
+.status{font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:1px 7px;border-radius:4px;border:1px solid var(--border)}
+.badge{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.badge.ok{color:var(--ok);background:var(--ok-bg)}.badge.fail{color:var(--fail);background:var(--fail-bg)}.badge.warn{color:var(--warn);background:var(--warn-bg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px}
+.grid section{min-width:0}
+h4{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600}h4 small{font-weight:400}
+.none{margin:0;color:var(--muted);font-size:13.5px}.note{margin:6px 0 0;color:var(--muted);font-size:13px}
+.issues{margin:0;padding-left:18px;font-size:13.5px}.issues .e{color:var(--fail)}.issues .w{color:var(--warn)}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Validação de JSON Schema</h1>
+<div class="meta">Shopping API · http://localhost:3000 · executado em 03/12/2026, 19:05:03 · referência: <code>swagger.yaml</code></div>
+
+<div class="cards">
+  <div class="card"><b>35</b><span>verificações executadas</span></div>
+  <div class="card ok"><b>35</b><span>em conformidade</span></div>
+  <div class="card warn"><b>0</b><span>com observações</span></div>
+  <div class="card fail"><b>0</b><span>não conformes</span></div>
+  <div class="card"><b>11</b><span>operações cobertas</span></div>
+</div>
+
+<h2>Cobertura por operação</h2>
+<table>
+<thead><tr><th>Operação</th><th>Variações (status code)</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td><code>GET /health</code></td><td><a href="#T01">200</a></td><td><span class="badge ok">1/1 conformes</span></td></tr>
+<tr><td><code>POST /api/auth/register</code></td><td><a href="#T02">201</a><a href="#T03">400</a><a href="#T04">409</a></td><td><span class="badge ok">3/3 conformes</span></td></tr>
+<tr><td><code>POST /api/auth/login</code></td><td><a href="#T05">200</a><a href="#T06">400</a><a href="#T07">401</a></td><td><span class="badge ok">3/3 conformes</span></td></tr>
+<tr><td><code>GET /api/products</code></td><td><a href="#T08">200</a><a href="#T09">401</a></td><td><span class="badge ok">2/2 conformes</span></td></tr>
+<tr><td><code>POST /api/products</code></td><td><a href="#T10">201</a><a href="#T11">400</a><a href="#T12">401</a><a href="#T13">403</a></td><td><span class="badge ok">4/4 conformes</span></td></tr>
+<tr><td><code>GET /api/products/{id}</code></td><td><a href="#T14">200</a><a href="#T15">401</a><a href="#T16">404</a></td><td><span class="badge ok">3/3 conformes</span></td></tr>
+<tr><td><code>PUT /api/products/{id}</code></td><td><a href="#T17">200</a><a href="#T18">401</a><a href="#T19">403</a><a href="#T20">404</a></td><td><span class="badge ok">4/4 conformes</span></td></tr>
+<tr><td><code>DELETE /api/products/{id}</code></td><td><a href="#T21">401</a><a href="#T22">403</a><a href="#T23">404</a><a href="#T24">204</a></td><td><span class="badge ok">4/4 conformes</span></td></tr>
+<tr><td><code>GET /api/purchases</code></td><td><a href="#T25">200</a><a href="#T26">401</a></td><td><span class="badge ok">2/2 conformes</span></td></tr>
+<tr><td><code>POST /api/purchases</code></td><td><a href="#T27">201</a><a href="#T28">400</a><a href="#T29">401</a><a href="#T30">404</a><a href="#T31">422</a></td><td><span class="badge ok">5/5 conformes</span></td></tr>
+<tr><td><code>GET /api/purchases/{id}</code></td><td><a href="#T32">200</a><a href="#T33">401</a><a href="#T34">403</a><a href="#T35">404</a></td><td><span class="badge ok">4/4 conformes</span></td></tr>
+</tbody>
+</table>
+
+<h2>Possíveis erros identificados no contrato</h2>
+<p class="meta" style="margin-top:-4px">Todas as respostas obtidas estão em conformidade com o Swagger. Os pontos abaixo são fragilidades do próprio Swagger, que reduzem o que a validação de schema consegue detectar.</p>
+<div class="finding"><h4>Caminho do Swagger diferente do informado</h4><p>O contexto do teste indicava <code>src/docs/swagger.json</code>, mas esse arquivo não existe. O Swagger da API está em <code>swagger.yaml</code>, na raiz do projeto, e foi ele que serviu de referência para os testes.</p></div>
+<div class="finding"><h4>Schemas sem propriedades obrigatórias (required)</h4><p>Os schemas de resposta (<code>Error</code>, <code>User</code>, <code>LoginResponse</code>, <code>Product</code>, <code>Purchase</code>, <code>PurchaseItem</code>, <code>HealthResponse</code> e o 201 de <code>/api/auth/register</code>) não declaram <code>required</code>. Pelo JSON Schema, um objeto vazio <code>{}</code> seria considerado válido para todos eles. A conformidade atual é real, mas o contrato é permissivo e não detectaria a falta de um campo como <code>token</code> ou <code>id</code>.</p></div>
+<div class="finding"><h4>Schemas aceitam propriedades extras</h4><p>Nenhum schema define <code>additionalProperties: false</code>. Campos não documentados (por exemplo, um <code>password</code> vazando no objeto <code>User</code>) não violariam o contrato. Nos testes executados nenhuma propriedade extra foi retornada.</p></div>
+<div class="finding"><h4>Mesmo schema para todas as respostas de erro</h4><p>As respostas 400, 401, 403, 404, 409 e 422 usam o mesmo schema <code>Error</code>, com <code>error</code> como string. Como ele não é obrigatório, o schema não distingue um corpo de erro de qualquer outro objeto.</p></div>
+
+<h2>Detalhamento dos testes</h2>
+<h3>GET /health</h3>
+  <details class="test" id="T01">
+    <summary>
+      <span class="tid">T01</span>
+      <span class="status s2">200</span>
+      <span class="desc">API está funcionando normalmente</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /health
+</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;status&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;timestamp&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;uptime&quot;: {
+      &quot;type&quot;: &quot;number&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 200 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;status&quot;: &quot;healthy&quot;,
+  &quot;timestamp&quot;: &quot;2026-12-03T22:05:02.348Z&quot;,
+  &quot;uptime&quot;: 4174
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+<h3>POST /api/auth/register</h3>
+  <details class="test" id="T02">
+    <summary>
+      <span class="tid">T02</span>
+      <span class="status s2">201</span>
+      <span class="desc">Usuário cadastrado com sucesso</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/auth/register
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;Usuario Schema&quot;,
+  &quot;email&quot;: &quot;schema.1796335502351@teste.com&quot;,
+  &quot;password&quot;: &quot;senha123&quot;
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;message&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;user&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;id&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;uuid&quot;
+        },
+        &quot;name&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;email&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;email&quot;
+        },
+        &quot;role&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;enum&quot;: [
+            &quot;user&quot;,
+            &quot;admin&quot;
+          ]
+        },
+        &quot;createdAt&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;date-time&quot;
+        }
+      }
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 201 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;message&quot;: &quot;Usuário cadastrado com sucesso&quot;,
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;dd6ad987-227f-4431-ae66-c05b32bac423&quot;,
+    &quot;name&quot;: &quot;Usuario Schema&quot;,
+    &quot;email&quot;: &quot;schema.1796335502351@teste.com&quot;,
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;createdAt&quot;: &quot;2026-12-03T22:05:02.528Z&quot;
+  }
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T03">
+    <summary>
+      <span class="tid">T03</span>
+      <span class="status s4">400</span>
+      <span class="desc">Dados inválidos ou campos obrigatórios ausentes</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/auth/register
+Content-Type: application/json
+
+{
+  &quot;email&quot;: &quot;semnome@teste.com&quot;
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 400 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Campos obrigatórios: name, email, password&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T04">
+    <summary>
+      <span class="tid">T04</span>
+      <span class="status s4">409</span>
+      <span class="desc">Email já cadastrado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/auth/register
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;Duplicado&quot;,
+  &quot;email&quot;: &quot;joao@example.com&quot;,
+  &quot;password&quot;: &quot;senha123&quot;
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 409 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Email já cadastrado&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+<h3>POST /api/auth/login</h3>
+  <details class="test" id="T05">
+    <summary>
+      <span class="tid">T05</span>
+      <span class="status s2">200</span>
+      <span class="desc">Login realizado com sucesso</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/auth/login
+Content-Type: application/json
+
+{
+  &quot;email&quot;: &quot;joao@example.com&quot;,
+  &quot;password&quot;: &quot;senha123&quot;
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;token&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;user&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;id&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;uuid&quot;
+        },
+        &quot;name&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;email&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;email&quot;
+        },
+        &quot;role&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;enum&quot;: [
+            &quot;user&quot;,
+            &quot;admin&quot;
+          ]
+        },
+        &quot;createdAt&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;date-time&quot;
+        }
+      }
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 200 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;token&quot;: &quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NDFjNjBkZi05N2ZiLTQ2NTEtYjM2My01NDM2MTZiZGRkYzQiLCJlbWFpbCI6ImpvYW9AZXhhbXBsZS5jb20iLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NjMzNTUwMiwiZXhwIjoxNzk2NDIxOTAyfQ.JmqcB8JqZjG-EhKlcGBJxQp8C7ljaRCRvm1wsv87-zs&quot;,
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;841c60df-97fb-4651-b363-543616bdddc4&quot;,
+    &quot;name&quot;: &quot;João Silva&quot;,
+    &quot;email&quot;: &quot;joao@example.com&quot;,
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;createdAt&quot;: &quot;2024-01-02T00:00:00.000Z&quot;
+  }
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T06">
+    <summary>
+      <span class="tid">T06</span>
+      <span class="status s4">400</span>
+      <span class="desc">Campos obrigatórios ausentes</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/auth/login
+Content-Type: application/json
+
+{
+  &quot;email&quot;: &quot;joao@example.com&quot;
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 400 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Campos obrigatórios: email, password&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T07">
+    <summary>
+      <span class="tid">T07</span>
+      <span class="status s4">401</span>
+      <span class="desc">Credenciais inválidas</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/auth/login
+Content-Type: application/json
+
+{
+  &quot;email&quot;: &quot;joao@example.com&quot;,
+  &quot;password&quot;: &quot;senhaerrada&quot;
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 401 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Credenciais inválidas&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+<h3>GET /api/products</h3>
+  <details class="test" id="T08">
+    <summary>
+      <span class="tid">T08</span>
+      <span class="status s2">200</span>
+      <span class="desc">Lista de produtos</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/products
+Authorization: Bearer &lt;token joao (user)&gt;</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;array&quot;,
+  &quot;items&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;id&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;format&quot;: &quot;uuid&quot;
+      },
+      &quot;name&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;description&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;price&quot;: {
+        &quot;type&quot;: &quot;number&quot;,
+        &quot;format&quot;: &quot;float&quot;
+      },
+      &quot;stock&quot;: {
+        &quot;type&quot;: &quot;integer&quot;
+      },
+      &quot;createdAt&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;format&quot;: &quot;date-time&quot;
+      }
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 200 · application/json; charset=utf-8</small></h4><pre>[
+  {
+    &quot;id&quot;: &quot;f3e011a3-d984-4152-8023-1a55915644c6&quot;,
+    &quot;name&quot;: &quot;Notebook Dell Inspiron&quot;,
+    &quot;description&quot;: &quot;Notebook 15\&quot; Intel Core i5, 8GB RAM, 256GB SSD&quot;,
+    &quot;price&quot;: 3299.99,
+    &quot;stock&quot;: 10,
+    &quot;createdAt&quot;: &quot;2024-01-01T00:00:00.000Z&quot;
+  },
+  {
+    &quot;id&quot;: &quot;b73ba378-5891-4300-b0ee-7960e8db8791&quot;,
+    &quot;name&quot;: &quot;Mouse Logitech MX Master 3&quot;,
+    &quot;description&quot;: &quot;Mouse sem fio ergonômico com scroll rápido&quot;,
+    &quot;price&quot;: 549.9,
+    &quot;stock&quot;: 25,
+    &quot;createdAt&quot;: &quot;2024-01-01T00:00:00.000Z&quot;
+  },
+  {
+    &quot;id&quot;: &quot;e7527258-a58a-426a-80bb-844749a38b6a&quot;,
+    &quot;name&quot;: &quot;Teclado Mecânico Keychron K2&quot;,
+    &quot;description&quot;: &quot;Teclado mecânico sem fio compacto&quot;,
+    &quot;price&quot;: 799,
+    &quot;stock&quot;: 15,
+    &quot;createdAt&quot;: &quot;2024-01-01T00:00:00.000Z&quot;
+  },
+  {
+    &quot;id&quot;: &quot;5f042dcd-86aa-4f38-a02d-b2fa24a7b506&quot;,
+    &quot;name&quot;: &quot;Monitor LG 24\&quot; Full HD&quot;,
+    &quot;description&quot;: &quot;Monitor IPS 24 polegadas 75Hz, entrada HDMI e DisplayPort&quot;,
+    &quot;price&quot;: 1099,
+    &quot;stock&quot;: 8,
+    &quot;createdAt&quot;: &quot;2024-01-01T00:00:00.000Z&quot;
+  },
+  {
+    &quot;id&quot;: &quot;cd1003b4-2021-4bee-a263-5320c791c7c6&quot;,
+    &quot;name&quot;: &quot;Headset Sony WH-1000XM5&quot;,
+    &quot;description&quot;: &quot;Fone de ouvido com cancelamento de ruído ativo&quot;,
+    &quot;price&quot;: 1899,
+    &quot;stock&quot;: 12,
+    &quot;createdAt&quot;: &quot;2024-01-01T00:00:00.000Z&quot;
+  }
+]</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T09">
+    <summary>
+      <span class="tid">T09</span>
+      <span class="status s4">401</span>
+      <span class="desc">Token não fornecido ou inválido</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/products
+</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 401 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Token não fornecido&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+<h3>POST /api/products</h3>
+  <details class="test" id="T10">
+    <summary>
+      <span class="tid">T10</span>
+      <span class="status s2">201</span>
+      <span class="desc">Produto criado com sucesso</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/products
+Content-Type: application/json
+Authorization: Bearer &lt;token admin&gt;
+
+{
+  &quot;name&quot;: &quot;Produto Schema Test&quot;,
+  &quot;description&quot;: &quot;Criado pelo teste de schema&quot;,
+  &quot;price&quot;: 19.9,
+  &quot;stock&quot;: 3
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;description&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;price&quot;: {
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;format&quot;: &quot;float&quot;
+    },
+    &quot;stock&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;createdAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 201 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;id&quot;: &quot;e97ca9ad-7550-409d-b2fc-4c10a17051f7&quot;,
+  &quot;name&quot;: &quot;Produto Schema Test&quot;,
+  &quot;description&quot;: &quot;Criado pelo teste de schema&quot;,
+  &quot;price&quot;: 19.9,
+  &quot;stock&quot;: 3,
+  &quot;createdAt&quot;: &quot;2026-12-03T22:05:02.944Z&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T11">
+    <summary>
+      <span class="tid">T11</span>
+      <span class="status s4">400</span>
+      <span class="desc">Dados inválidos</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/products
+Content-Type: application/json
+Authorization: Bearer &lt;token admin&gt;
+
+{
+  &quot;description&quot;: &quot;sem nome, preço e estoque&quot;
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 400 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Campos obrigatórios: name, price, stock&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T12">
+    <summary>
+      <span class="tid">T12</span>
+      <span class="status s4">401</span>
+      <span class="desc">Não autenticado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/products
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;X&quot;,
+  &quot;price&quot;: 1,
+  &quot;stock&quot;: 1
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 401 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Token não fornecido&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T13">
+    <summary>
+      <span class="tid">T13</span>
+      <span class="status s4">403</span>
+      <span class="desc">Acesso restrito a administradores</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/products
+Content-Type: application/json
+Authorization: Bearer &lt;token joao (user)&gt;
+
+{
+  &quot;name&quot;: &quot;X&quot;,
+  &quot;price&quot;: 1,
+  &quot;stock&quot;: 1
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 403 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Acesso restrito a administradores&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+<h3>GET /api/products/{id}</h3>
+  <details class="test" id="T14">
+    <summary>
+      <span class="tid">T14</span>
+      <span class="status s2">200</span>
+      <span class="desc">Produto encontrado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/products/f3e011a3-d984-4152-8023-1a55915644c6
+Authorization: Bearer &lt;token joao (user)&gt;</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;description&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;price&quot;: {
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;format&quot;: &quot;float&quot;
+    },
+    &quot;stock&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;createdAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 200 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;id&quot;: &quot;f3e011a3-d984-4152-8023-1a55915644c6&quot;,
+  &quot;name&quot;: &quot;Notebook Dell Inspiron&quot;,
+  &quot;description&quot;: &quot;Notebook 15\&quot; Intel Core i5, 8GB RAM, 256GB SSD&quot;,
+  &quot;price&quot;: 3299.99,
+  &quot;stock&quot;: 10,
+  &quot;createdAt&quot;: &quot;2024-01-01T00:00:00.000Z&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T15">
+    <summary>
+      <span class="tid">T15</span>
+      <span class="status s4">401</span>
+      <span class="desc">Não autenticado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/products/f3e011a3-d984-4152-8023-1a55915644c6
+</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 401 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Token não fornecido&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T16">
+    <summary>
+      <span class="tid">T16</span>
+      <span class="status s4">404</span>
+      <span class="desc">Produto não encontrado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/products/00000000-0000-0000-0000-000000000000
+Authorization: Bearer &lt;token joao (user)&gt;</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 404 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Produto não encontrado&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+<h3>PUT /api/products/{id}</h3>
+  <details class="test" id="T17">
+    <summary>
+      <span class="tid">T17</span>
+      <span class="status s2">200</span>
+      <span class="desc">Produto atualizado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>PUT /api/products/e97ca9ad-7550-409d-b2fc-4c10a17051f7
+Content-Type: application/json
+Authorization: Bearer &lt;token admin&gt;
+
+{
+  &quot;name&quot;: &quot;Produto Schema Test (editado)&quot;,
+  &quot;description&quot;: &quot;Editado&quot;,
+  &quot;price&quot;: 24.9,
+  &quot;stock&quot;: 4
+}</pre><p class="note">Usa o produto criado em T10</p></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;description&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;price&quot;: {
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;format&quot;: &quot;float&quot;
+    },
+    &quot;stock&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;createdAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 200 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;id&quot;: &quot;e97ca9ad-7550-409d-b2fc-4c10a17051f7&quot;,
+  &quot;name&quot;: &quot;Produto Schema Test (editado)&quot;,
+  &quot;description&quot;: &quot;Editado&quot;,
+  &quot;price&quot;: 24.9,
+  &quot;stock&quot;: 4,
+  &quot;createdAt&quot;: &quot;2026-12-03T22:05:02.944Z&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T18">
+    <summary>
+      <span class="tid">T18</span>
+      <span class="status s4">401</span>
+      <span class="desc">Não autenticado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>PUT /api/products/e97ca9ad-7550-409d-b2fc-4c10a17051f7
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;X&quot;,
+  &quot;price&quot;: 1,
+  &quot;stock&quot;: 1
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 401 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Token não fornecido&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T19">
+    <summary>
+      <span class="tid">T19</span>
+      <span class="status s4">403</span>
+      <span class="desc">Acesso restrito a administradores</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>PUT /api/products/e97ca9ad-7550-409d-b2fc-4c10a17051f7
+Content-Type: application/json
+Authorization: Bearer &lt;token joao (user)&gt;
+
+{
+  &quot;name&quot;: &quot;X&quot;,
+  &quot;price&quot;: 1,
+  &quot;stock&quot;: 1
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 403 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Acesso restrito a administradores&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T20">
+    <summary>
+      <span class="tid">T20</span>
+      <span class="status s4">404</span>
+      <span class="desc">Produto não encontrado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>PUT /api/products/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+Authorization: Bearer &lt;token admin&gt;
+
+{
+  &quot;name&quot;: &quot;X&quot;,
+  &quot;price&quot;: 1,
+  &quot;stock&quot;: 1
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 404 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Produto não encontrado&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+<h3>DELETE /api/products/{id}</h3>
+  <details class="test" id="T21">
+    <summary>
+      <span class="tid">T21</span>
+      <span class="status s4">401</span>
+      <span class="desc">Não autenticado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>DELETE /api/products/e97ca9ad-7550-409d-b2fc-4c10a17051f7
+</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 401 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Token não fornecido&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T22">
+    <summary>
+      <span class="tid">T22</span>
+      <span class="status s4">403</span>
+      <span class="desc">Acesso restrito a administradores</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>DELETE /api/products/e97ca9ad-7550-409d-b2fc-4c10a17051f7
+Authorization: Bearer &lt;token joao (user)&gt;</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 403 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Acesso restrito a administradores&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T23">
+    <summary>
+      <span class="tid">T23</span>
+      <span class="status s4">404</span>
+      <span class="desc">Produto não encontrado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>DELETE /api/products/00000000-0000-0000-0000-000000000000
+Authorization: Bearer &lt;token admin&gt;</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 404 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Produto não encontrado&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T24">
+    <summary>
+      <span class="tid">T24</span>
+      <span class="status s2">204</span>
+      <span class="desc">Produto removido com sucesso</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>DELETE /api/products/e97ca9ad-7550-409d-b2fc-4c10a17051f7
+Authorization: Bearer &lt;token admin&gt;</pre><p class="note">Remove o produto criado em T10</p></section>
+      <section><h4>2. JSON Schema esperado</h4><p class="none">O Swagger não declara corpo para esta resposta (204 No Content).</p></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 204</small></h4><p class="none">Corpo vazio.</p></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+<h3>GET /api/purchases</h3>
+  <details class="test" id="T25">
+    <summary>
+      <span class="tid">T25</span>
+      <span class="status s2">200</span>
+      <span class="desc">Lista de compras</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/purchases
+Authorization: Bearer &lt;token joao (user)&gt;</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;array&quot;,
+  &quot;items&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;id&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;format&quot;: &quot;uuid&quot;
+      },
+      &quot;userId&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;format&quot;: &quot;uuid&quot;
+      },
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;array&quot;,
+        &quot;items&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;productId&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;format&quot;: &quot;uuid&quot;
+            },
+            &quot;productName&quot;: {
+              &quot;type&quot;: &quot;string&quot;
+            },
+            &quot;quantity&quot;: {
+              &quot;type&quot;: &quot;integer&quot;
+            },
+            &quot;unitPrice&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            }
+          }
+        }
+      },
+      &quot;total&quot;: {
+        &quot;type&quot;: &quot;number&quot;
+      },
+      &quot;status&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;enum&quot;: [
+          &quot;pending&quot;,
+          &quot;completed&quot;,
+          &quot;cancelled&quot;
+        ]
+      },
+      &quot;createdAt&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;format&quot;: &quot;date-time&quot;
+      }
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 200 · application/json; charset=utf-8</small></h4><pre>[
+  {
+    &quot;id&quot;: &quot;9524dff0-c723-4d86-96b3-575b54199d6e&quot;,
+    &quot;userId&quot;: &quot;841c60df-97fb-4651-b363-543616bdddc4&quot;,
+    &quot;items&quot;: [
+      {
+        &quot;productId&quot;: &quot;b73ba378-5891-4300-b0ee-7960e8db8791&quot;,
+        &quot;productName&quot;: &quot;Mouse Logitech MX Master 3&quot;,
+        &quot;quantity&quot;: 1,
+        &quot;unitPrice&quot;: 549.9
+      },
+      {
+        &quot;productId&quot;: &quot;e7527258-a58a-426a-80bb-844749a38b6a&quot;,
+        &quot;productName&quot;: &quot;Teclado Mecânico Keychron K2&quot;,
+        &quot;quantity&quot;: 1,
+        &quot;unitPrice&quot;: 799
+      }
+    ],
+    &quot;total&quot;: 1348.9,
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;createdAt&quot;: &quot;2024-02-10T00:00:00.000Z&quot;
+  },
+  {
+    &quot;id&quot;: &quot;2b0c20b3-5137-4dec-9b0d-31902f5edb84&quot;,
+    &quot;userId&quot;: &quot;841c60df-97fb-4651-b363-543616bdddc4&quot;,
+    &quot;items&quot;: [
+      {
+        &quot;productId&quot;: &quot;5f042dcd-86aa-4f38-a02d-b2fa24a7b506&quot;,
+        &quot;productName&quot;: &quot;Monitor LG 24\&quot; Full HD&quot;,
+        &quot;quantity&quot;: 2,
+        &quot;unitPrice&quot;: 1099
+      }
+    ],
+    &quot;total&quot;: 2198,
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;createdAt&quot;: &quot;2024-03-01T00:00:00.000Z&quot;
+  }
+]</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T26">
+    <summary>
+      <span class="tid">T26</span>
+      <span class="status s4">401</span>
+      <span class="desc">Não autenticado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/purchases
+</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 401 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Token não fornecido&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+<h3>POST /api/purchases</h3>
+  <details class="test" id="T27">
+    <summary>
+      <span class="tid">T27</span>
+      <span class="status s2">201</span>
+      <span class="desc">Compra realizada com sucesso</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token joao (user)&gt;
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: &quot;f3e011a3-d984-4152-8023-1a55915644c6&quot;,
+      &quot;quantity&quot;: 1
+    }
+  ]
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;
+    },
+    &quot;userId&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;
+    },
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;productId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;productName&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;quantity&quot;: {
+            &quot;type&quot;: &quot;integer&quot;
+          },
+          &quot;unitPrice&quot;: {
+            &quot;type&quot;: &quot;number&quot;
+          }
+        }
+      }
+    },
+    &quot;total&quot;: {
+      &quot;type&quot;: &quot;number&quot;
+    },
+    &quot;status&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;pending&quot;,
+        &quot;completed&quot;,
+        &quot;cancelled&quot;
+      ]
+    },
+    &quot;createdAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 201 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;id&quot;: &quot;e58d9874-4b5c-48ba-9240-7791cf3b6644&quot;,
+  &quot;userId&quot;: &quot;841c60df-97fb-4651-b363-543616bdddc4&quot;,
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: &quot;f3e011a3-d984-4152-8023-1a55915644c6&quot;,
+      &quot;productName&quot;: &quot;Notebook Dell Inspiron&quot;,
+      &quot;quantity&quot;: 1,
+      &quot;unitPrice&quot;: 3299.99
+    }
+  ],
+  &quot;total&quot;: 3299.99,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-03T22:05:03.130Z&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T28">
+    <summary>
+      <span class="tid">T28</span>
+      <span class="status s4">400</span>
+      <span class="desc">Dados inválidos ou lista de itens vazia</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token joao (user)&gt;
+
+{
+  &quot;items&quot;: []
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 400 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;A compra deve ter pelo menos um item&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T29">
+    <summary>
+      <span class="tid">T29</span>
+      <span class="status s4">401</span>
+      <span class="desc">Não autenticado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/purchases
+Content-Type: application/json
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: &quot;f3e011a3-d984-4152-8023-1a55915644c6&quot;,
+      &quot;quantity&quot;: 1
+    }
+  ]
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 401 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Token não fornecido&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T30">
+    <summary>
+      <span class="tid">T30</span>
+      <span class="status s4">404</span>
+      <span class="desc">Produto não encontrado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token joao (user)&gt;
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: &quot;00000000-0000-0000-0000-000000000000&quot;,
+      &quot;quantity&quot;: 1
+    }
+  ]
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 404 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Produto não encontrado: 00000000-0000-0000-0000-000000000000&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T31">
+    <summary>
+      <span class="tid">T31</span>
+      <span class="status s4">422</span>
+      <span class="desc">Estoque insuficiente para algum produto</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>POST /api/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token joao (user)&gt;
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: &quot;f3e011a3-d984-4152-8023-1a55915644c6&quot;,
+      &quot;quantity&quot;: 99999
+    }
+  ]
+}</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 422 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Estoque insuficiente para \&quot;Notebook Dell Inspiron\&quot;: disponível 9&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+<h3>GET /api/purchases/{id}</h3>
+  <details class="test" id="T32">
+    <summary>
+      <span class="tid">T32</span>
+      <span class="status s2">200</span>
+      <span class="desc">Compra encontrada</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/purchases/9524dff0-c723-4d86-96b3-575b54199d6e
+Authorization: Bearer &lt;token joao (user)&gt;</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;
+    },
+    &quot;userId&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;
+    },
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;productId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;productName&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;quantity&quot;: {
+            &quot;type&quot;: &quot;integer&quot;
+          },
+          &quot;unitPrice&quot;: {
+            &quot;type&quot;: &quot;number&quot;
+          }
+        }
+      }
+    },
+    &quot;total&quot;: {
+      &quot;type&quot;: &quot;number&quot;
+    },
+    &quot;status&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;pending&quot;,
+        &quot;completed&quot;,
+        &quot;cancelled&quot;
+      ]
+    },
+    &quot;createdAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 200 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;id&quot;: &quot;9524dff0-c723-4d86-96b3-575b54199d6e&quot;,
+  &quot;userId&quot;: &quot;841c60df-97fb-4651-b363-543616bdddc4&quot;,
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: &quot;b73ba378-5891-4300-b0ee-7960e8db8791&quot;,
+      &quot;productName&quot;: &quot;Mouse Logitech MX Master 3&quot;,
+      &quot;quantity&quot;: 1,
+      &quot;unitPrice&quot;: 549.9
+    },
+    {
+      &quot;productId&quot;: &quot;e7527258-a58a-426a-80bb-844749a38b6a&quot;,
+      &quot;productName&quot;: &quot;Teclado Mecânico Keychron K2&quot;,
+      &quot;quantity&quot;: 1,
+      &quot;unitPrice&quot;: 799
+    }
+  ],
+  &quot;total&quot;: 1348.9,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;createdAt&quot;: &quot;2024-02-10T00:00:00.000Z&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T33">
+    <summary>
+      <span class="tid">T33</span>
+      <span class="status s4">401</span>
+      <span class="desc">Não autenticado</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/purchases/9524dff0-c723-4d86-96b3-575b54199d6e
+</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 401 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Token não fornecido&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T34">
+    <summary>
+      <span class="tid">T34</span>
+      <span class="status s4">403</span>
+      <span class="desc">Acesso negado — compra pertence a outro usuário</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/purchases/9524dff0-c723-4d86-96b3-575b54199d6e
+Authorization: Bearer &lt;token maria (user)&gt;</pre><p class="note">Compra pertence ao joao; requisição feita com o token da maria</p></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 403 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Acesso negado&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+  <details class="test" id="T35">
+    <summary>
+      <span class="tid">T35</span>
+      <span class="status s4">404</span>
+      <span class="desc">Compra não encontrada</span>
+      <span class="badge ok">PASSOU</span>
+    </summary>
+    <div class="grid">
+      <section><h4>1. Requisição enviada</h4><pre>GET /api/purchases/00000000-0000-0000-0000-000000000000
+Authorization: Bearer &lt;token joao (user)&gt;</pre></section>
+      <section><h4>2. JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></section>
+      <section><h4>3. Corpo da resposta <small>HTTP 404 · application/json; charset=utf-8</small></h4><pre>{
+  &quot;error&quot;: &quot;Compra não encontrada&quot;
+}</pre></section>
+      <section><h4>4. Possíveis erros identificados</h4><p class="none">Nenhum erro identificado. A resposta está em conformidade com o schema declarado.</p></section>
+    </div>
+  </details>
+</main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "seedProductName": "Notebook Dell Inspiron",
+  "nonExistentId": "00000000-0000-0000-0000-000000000000",
+  "newProduct": {
+    "name": "Produto Schema Test",
+    "description": "Criado pelo teste de schema",
+    "price": 19.9,
+    "stock": 3
+  },
+  "updatedProduct": {
+    "name": "Produto Schema Test (editado)",
+    "description": "Editado",
+    "price": 24.9,
+    "stock": 4
+  },
+  "invalidProduct": {
+    "description": "sem nome, preço e estoque"
+  },
+  "genericProduct": {
+    "name": "X",
+    "price": 1,
+    "stock": 1
+  },
+  "messages": {
+    "noToken": "Token não fornecido",
+    "adminOnly": "Acesso restrito a administradores",
+    "notFound": "Produto não encontrado",
+    "missingFields": "Campos obrigatórios: name, price, stock"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "shopping-api",
+  "version": "1.0.0",
+  "description": "API REST para controle de compras com autenticação JWT",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "mocha \"test/**/*.test.js\"",
+    "test:health": "mocha \"test/health/**/*.test.js\"",
+    "test:auth": "mocha \"test/auth/**/*.test.js\"",
+    "test:products": "mocha \"test/products/**/*.test.js\"",
+    "test:purchases": "mocha \"test/purchases/**/*.test.js\""
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.18.2",
+    "js-yaml": "^4.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "swagger-ui-express": "^5.0.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "chai": "^4.5.0",
+    "dotenv": "^18.0.10",
+    "mocha": "^10.8.2",
+    "mochawesome": "^8.1.1",
+    "nodemon": "^3.0.2",
+    "supertest": "^7.3.2"
+  }
+}
