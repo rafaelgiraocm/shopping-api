@@ -9,6 +9,8 @@ on:
   pull_request:
     branches:
       - main
+  # Permite disparar o workflow manualmente pela aba Actions (botão "Run workflow")
+  workflow_dispatch:
 
 jobs:
   testes:
