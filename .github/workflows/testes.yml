@@ -1,0 +1,71 @@
+name: Testes automatizados
+
+on:
+  # Executa a cada push em qualquer branch derivada da main (a própria main fica de fora)
+  push:
+    branches-ignore:
+      - main
+  # Executa também nos Pull Requests para a main, para que o resultado bloqueie o merge
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  testes:
+    name: Testes da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # 1) Clona o projeto
+      - name: Clonar o projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # 2) Instala as dependências
+      - name: Instalar dependências
+        run: npm ci
+
+      # O .env não é versionado; usa os valores de exemplo (BASE_URL e usuários do seed)
+      - name: Configurar variáveis de ambiente
+        run: cp .env.example .env
+
+      # 3) Inicia a API em segundo plano
+      - name: Iniciar a API
+        run: |
+          mkdir -p logs
+          nohup npm start > logs/api.log 2>&1 &
+
+      # 4) Confere a cada 1 segundo se a API está de pé consultando /health
+      - name: Aguardar a API ficar disponível
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3000/health > /dev/null; then
+              echo "API disponível após ${i}s"
+              exit 0
+            fi
+            echo "Tentativa ${i}: API ainda não respondeu, aguardando 1s..."
+            sleep 1
+          done
+          echo "A API não ficou disponível em 60s"
+          cat logs/api.log
+          exit 1
+
+      # 5) Executa os testes (se falharem, o job falha e o merge fica bloqueado)
+      - name: Executar testes
+        run: npm test
+
+      - name: Publicar relatório dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes
+          path: |
+            reports/mochawesome/
+            logs/api.log
+          if-no-files-found: ignore
